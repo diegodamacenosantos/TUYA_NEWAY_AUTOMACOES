@@ -55,10 +55,10 @@ No editor da conta, em **Nuvem**, há dois botões (a conta precisa estar implan
 |---|---|
 | Nome | só um rótulo para você reconhecer o nó no fluxo (opcional) |
 | Conta | a conta Tuya criada acima |
-| Tipo | define o que o nó faz e quais portas tem: Status, Leitura ou Comando (explicados abaixo) |
+| Tipo | define o que o nó faz e quais portas tem: Estado, Leitura ou Comando (explicados abaixo) |
 | Dispositivo | o aparelho, escolhido numa lista com os dispositivos da sua conta (todas as casas) |
 | Código | o ponto de dados do aparelho (por exemplo `switch_1`, `switch_led`, `bright_value_v2`). A lista mostra os códigos do aparelho escolhido. Em "Todos os códigos", o nó trata todos |
-| Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
+| Emitir ao iniciar | só no tipo Estado, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
 
 ### Saída (onde o resultado é entregue)
 
@@ -70,9 +70,9 @@ No editor da conta, em **Nuvem**, há dois botões (a conta precisa estar implan
 | `flow.` | o valor é gravado na variável do fluxo, e a mensagem continua saindo com ele em `msg.payload` |
 | `global.` | o mesmo, em uma variável global |
 
-No Status e na Leitura com **Todos os códigos**, `flow.` e `global.` recebem um objeto com todos os códigos. No Comando, o resultado é o valor de **Passar adiante**; com ele vazio e a Saída em `msg.payload`, a mensagem original segue sem mudança, e em outro destino é entregue o valor enviado ao aparelho (em `flow.` e `global.`, o `msg.payload` original é mantido).
+No Estado e na Leitura com **Todos os códigos**, `flow.` e `global.` recebem um objeto com todos os códigos. No Comando, o resultado é o valor de **Passar adiante**; com ele vazio e a Saída em `msg.payload`, a mensagem original segue sem mudança, e em outro destino é entregue o valor enviado ao aparelho (em `flow.` e `global.`, o `msg.payload` original é mantido).
 
-### Tipo: Status (só saída)
+### Tipo: Estado
 
 Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai; a exceção são os toques de botão `single_click`, `double_click` e `long_press`, que sempre saem. Com **Emitir ao iniciar**, o estado atual sai uma vez a cada carga da conta.
 
@@ -86,11 +86,11 @@ Saída:
 | `msg.name` | nome do dispositivo |
 | `msg.status` | todos os códigos e valores atuais |
 
-### Tipo: Leitura (entrada e saída)
+### Tipo: Leitura
 
-Qualquer mensagem na entrada consulta o aparelho na nuvem e devolve na saída o valor atual do código escolhido (ou de todos). Útil para ler o estado sob demanda. Se a consulta à nuvem falhar, devolve o último estado conhecido. Mudança encontrada na consulta também sai nos nós em Status. Se o aparelho estiver offline, o nó dá erro e nada sai; se o código escolhido não existir no aparelho, também dá erro.
+Qualquer mensagem na entrada consulta o aparelho na nuvem e devolve na saída o valor atual do código escolhido (ou de todos). Útil para ler o estado sob demanda. Se a consulta à nuvem falhar, devolve o último estado conhecido. Mudança encontrada na consulta também sai nos nós em Estado. Se o aparelho estiver offline, o nó dá erro e nada sai; se o código escolhido não existir no aparelho, também dá erro.
 
-### Tipo: Comando (entrada; saída opcional)
+### Tipo: Comando
 
 Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
@@ -128,7 +128,7 @@ Se o comando falhar, nada sai. Se o nó for reimplantado durante a espera, a esp
 
 Com Código em "Todos", um nó *function* pode montar: `msg.topic = "bright_value_v2"; msg.payload = 500; return msg;`. Para a cor, mande o valor como texto JSON (`JSON.stringify({h:120,s:1000,v:1000})`) e não como objeto.
 
-**Reagir a um sensor ou a um botão.** Tipo: Status. Ligue a saída a um nó *switch* ou *function*. Cada mudança de código vira uma mensagem.
+**Reagir a um sensor ou a um botão.** Tipo: Estado. Ligue a saída a um nó *switch* ou *function*. Cada mudança de código vira uma mensagem.
 
 **Ler o estado quando quiser.** Tipo: Leitura. Um *inject* na entrada e um *debug* na saída.
 
