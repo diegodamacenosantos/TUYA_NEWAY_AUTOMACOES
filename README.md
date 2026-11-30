@@ -42,7 +42,12 @@ A instalação é feita dentro do próprio Node-RED.
 
 Aparelhos adicionados, removidos ou renomeados no app Smart Life são acompanhados pela conta sem precisar reiniciar o Node-RED (um aparelho novo aparece na lista do nó assim que a Tuya avisa).
 
-A etiqueta da conta mostra `online (N disp.)` quando está funcionando, com a quantidade de dispositivos encontrados. O login fica salvo e se renova sozinho; ele sobrevive a reinícios e a atualizações do pacote. O botão **Ver dados brutos** (no editor da conta) mostra as últimas respostas da Tuya, útil para diagnóstico.
+O login fica salvo e se renova sozinho; ele sobrevive a reinícios e a atualizações do pacote. Quando a conta tem um problema (sem login ou erro), o nó **Tuya** que está sem o aparelho, ou com ele offline, mostra `conta: motivo` na etiqueta.
+
+No editor da conta, em **Nuvem**, há dois botões (a conta precisa estar implantada):
+
+- **Atualizar lista:** baixa de novo a lista de aparelhos usando o login salvo, sem pedir outro QR.
+- **Ver dados brutos:** mostra as últimas respostas da Tuya, útil para diagnóstico.
 
 ## Usar o nó Tuya
 
@@ -53,11 +58,11 @@ A etiqueta da conta mostra `online (N disp.)` quando está funcionando, com a qu
 | Tipo | define o que o nó faz e quais portas tem: Status, Leitura ou Comando (explicados abaixo) |
 | Dispositivo | o aparelho, escolhido numa lista com os dispositivos da sua conta (todas as casas) |
 | Código | o ponto de dados do aparelho (por exemplo `switch_1`, `switch_led`, `bright_value_v2`). A lista mostra os códigos do aparelho escolhido. Em "Todos os códigos", o nó trata todos |
-| Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: assim que a conta carrega, o estado atual sai uma vez, sem esperar uma mudança |
+| Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
 
 ### Tipo: Status (só saída)
 
-Emite uma mensagem por código que mudou, em tempo real. Com **Emitir ao iniciar**, o estado atual sai assim que a conta carrega.
+Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai; a exceção são os toques de botão `single_click`, `double_click` e `long_press`, que sempre saem. Com **Emitir ao iniciar**, o estado atual sai uma vez a cada carga da conta.
 
 Saída:
 
@@ -71,7 +76,7 @@ Saída:
 
 ### Tipo: Leitura (entrada e saída)
 
-Qualquer mensagem na entrada consulta o aparelho na nuvem e devolve na saída o valor atual do código escolhido (ou de todos). Útil para ler o estado sob demanda. Se a consulta à nuvem falhar, devolve o último estado conhecido. Se o aparelho estiver offline, o nó dá erro e nada sai; se o código escolhido não existir no aparelho, também dá erro.
+Qualquer mensagem na entrada consulta o aparelho na nuvem e devolve na saída o valor atual do código escolhido (ou de todos). Útil para ler o estado sob demanda. Se a consulta à nuvem falhar, devolve o último estado conhecido. Mudança encontrada na consulta também sai nos nós em Status. Se o aparelho estiver offline, o nó dá erro e nada sai; se o código escolhido não existir no aparelho, também dá erro.
 
 ### Tipo: Comando (entrada; saída opcional)
 
@@ -79,7 +84,7 @@ Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
 **Qual valor enviar**
 
-- **Campo Comando (valor fixo):** tem um seletor de tipo (texto, número ou booleano). Preenchido, qualquer mensagem na entrada envia esse valor ao Código escolhido, sem precisar de *inject* com payload. Para ligar uma tomada: Código `switch_1`, Comando booleano `true`, e um *inject* qualquer na entrada.
+- **Campo Comando (valor fixo):** tem um seletor de tipo (texto, número ou booleano). Preenchido, qualquer mensagem na entrada envia esse valor ao Código escolhido, sem precisar de *inject* com payload. Em texto, `ON`/`true` e `OFF`/`false` viram verdadeiro e falso; número em texto segue como texto. Para ligar uma tomada: Código `switch_1`, Comando booleano `true`, e um *inject* qualquer na entrada.
 - **Campo Comando vazio** (texto vazio): o valor vem da mensagem:
   - Com um Código escolhido, `msg.payload` é o valor. `ON`/`true` viram verdadeiro, `OFF`/`false` viram falso e texto numérico vira número.
   - Com o Código em "Todos", o código vem de `msg.topic` e o valor de `msg.payload`.
@@ -117,18 +122,18 @@ Com Código em "Todos", um nó *function* pode montar: `msg.topic = "bright_valu
 
 ## Etiqueta e estados
 
-A etiqueta do nó mostra `código=valor` (verde quando verdadeiro), `offline` em vermelho, e os avisos `sem conta` e `sem dispositivo` quando falta configurar. A etiqueta da conta mostra: `sem login`, `carregando`, `online (N disp.)`, `mq caiu, reconectando` ou o erro.
+A etiqueta do nó mostra `código=valor` (verde quando verdadeiro), `offline` em vermelho, `aguardando aparelho`, `conta: motivo` quando a conta tem um problema, e os avisos `sem conta` e `sem dispositivo` quando falta configurar. Na lista de aparelhos do editor, os que estão desligados aparecem com "- offline".
 
 ## Problemas comuns
 
 | Sintoma | O que fazer |
 |---|---|
-| Conta em `sem login` | gerar o QR de novo e escanear |
-| Lista de dispositivos vazia | fazer o Deploy da conta e esperar `online`; depois reabrir o nó |
+| Nó mostra `conta: sem login` | gerar o QR de novo e escanear |
+| Lista de dispositivos vazia | fazer o Deploy da conta, clicar em **Atualizar lista** e reabrir o nó |
 | Instalou e aparecem nós duplicados ou erro de tipo | desinstalar o pacote (veja Desinstalar) e instalar de novo |
 | Editor mostra o nó como era antes da atualização | reiniciar o Node-RED |
 | Comando recusado | conferir o código e o valor aceitos pelo aparelho (veja *Ver dados brutos*) |
-| Parou de funcionar de repente | a Tuya pode ter mudado o acesso; abra uma issue neste repositório com a etiqueta da conta e o *Ver dados brutos* (apague tokens e senhas antes de colar) |
+| Parou de funcionar de repente | a Tuya pode ter mudado o acesso; abra uma issue neste repositório com a etiqueta do nó e o *Ver dados brutos* (apague tokens e senhas antes de colar) |
 
 ## Atualizar
 
