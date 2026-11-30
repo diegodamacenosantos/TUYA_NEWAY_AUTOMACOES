@@ -60,6 +60,18 @@ No editor da conta, em **Nuvem**, há dois botões (a conta precisa estar implan
 | Código | o ponto de dados do aparelho (por exemplo `switch_1`, `switch_led`, `bright_value_v2`). A lista mostra os códigos do aparelho escolhido. Em "Todos os códigos", o nó trata todos |
 | Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
 
+### Saída (onde o resultado é entregue)
+
+É o último campo do nó e aparece quando ele tem saída.
+
+| Opção | O que acontece |
+|---|---|
+| `msg.` | padrão `msg.payload`. O valor vai nessa propriedade; com outro nome, como `msg.luz`, o `msg.payload` não é trocado |
+| `flow.` | o valor é gravado na variável do fluxo, e a mensagem continua saindo com ele em `msg.payload` |
+| `global.` | o mesmo, em uma variável global |
+
+No Status e na Leitura com **Todos os códigos**, `flow.` e `global.` recebem um objeto com todos os códigos. No Comando, o resultado é o valor de **Passar adiante**; com ele vazio e a Saída em `msg.payload`, a mensagem original segue sem mudança, e em outro destino é entregue o valor enviado ao aparelho (em `flow.` e `global.`, o `msg.payload` original é mantido).
+
 ### Tipo: Status (só saída)
 
 Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai; a exceção são os toques de botão `single_click`, `double_click` e `long_press`, que sempre saem. Com **Emitir ao iniciar**, o estado atual sai uma vez a cada carga da conta.
