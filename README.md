@@ -59,6 +59,7 @@ No editor da conta, em **Nuvem**, há dois botões (a conta precisa estar implan
 | Dispositivo | o aparelho, escolhido numa lista com os dispositivos da sua conta (todas as casas) |
 | Código | o ponto de dados do aparelho (por exemplo `switch_1`, `switch_led`, `bright_value_v2`). A lista mostra os códigos do aparelho escolhido. Em "Todos os códigos", o nó trata todos |
 | Emitir ao iniciar | só no tipo Estado, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
+| Comando, Ter saída, Atraso, Passar adiante | só no tipo Comando (explicados abaixo) |
 
 ### Saída (onde o resultado é entregue)
 
@@ -107,7 +108,7 @@ Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
 - **Ter saída:** marque para o nó ganhar uma saída.
 - **Atraso (s):** depois de enviar o comando, o nó espera esse tempo, em segundos.
-- **Passar adiante:** texto ou número que vira o `msg.payload` da mensagem emitida na saída. Vazio, a mensagem original segue sem mudança.
+- **Passar adiante:** texto ou número que é o resultado emitido na saída. Ele vai para onde o campo **Saída** disser (por padrão, `msg.payload`). Vazio, com a Saída em `msg.payload`, a mensagem original segue sem mudança.
 
 Se o comando falhar, nada sai. Se o nó for reimplantado durante a espera, a espera é cancelada. A etiqueta do nó mostra o resultado do comando (verde) ou o erro (vermelho).
 
